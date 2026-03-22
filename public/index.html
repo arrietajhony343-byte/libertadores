@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Eventos - Universidad Los Libertadores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            600: '#006d83',
+                            500: '#008fa3',
+                            100: '#e8f5f7'
+                        }
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif']
+                    },
+                    boxShadow: {
+                        soft: '0 10px 30px rgba(0,109,131,0.14)'
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="font-poppins bg-slate-100">
+    <div class="h-screen w-full">
+        <!-- Header Institucional -->
+        <header class="header rounded-b-2xl shadow-soft">
+            <div class="header-top flex items-center justify-between gap-6">
+                <img src="/loogo.png" alt="Logo Universidad Los Libertadores" class="logo-full shrink-0">
+                <div class="date-time text-right rounded-xl bg-white/10 px-4 py-2 backdrop-blur-sm">
+                    <div class="current-date tracking-wide" id="currentDate"></div>
+                    <div class="current-time" id="currentTime"></div>
+                </div>
+            </div>
+            <div class="header-divider"></div>
+            <div class="view-indicator">
+                <span id="viewLabel">Agenda Semanal</span>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Vista Semanal -->
+            <section class="view calendar-view active" id="calendarView">
+                <div class="calendar-controls rounded-2xl border border-brand-100 bg-white/90 px-4 py-3 shadow-soft">
+                    <button class="nav-btn rounded-xl px-6 py-3 shadow-md" id="prevWeekBtn">← Semana Anterior</button>
+                    <span class="week-label" id="weekLabel"></span>
+                    <button class="nav-btn rounded-xl px-6 py-3 shadow-md" id="nextWeekBtn">Próxima Semana →</button>
+                </div>
+                <div class="cards-container" id="cardsContainer">
+                    <!-- Tabla semanal se renderiza dinámicamente -->
+                </div>
+                <div class="cards-pagination" id="cardsPagination"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer rounded-t-2xl">
+            <div class="status">
+                <span id="updateStatus">Última actualización: hace poco</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin · Eventos Los Libertadores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== TOKENS ===== */
+        :root {
+            --primary:    #006d83;
+            --primary-l:  #008fa3;
+            --accent:     #D4A853;
+            --danger:     #E8534A;
+            --success:    #2B9E4E;
+            --purple:     #8B5CF6;
+            --amber:      #F59E0B;
+            --bg:         #F0F6F8;
+            --card:       #ffffff;
+            --border:     #C5E0E5;
+            --text:       #1e3a42;
+            --muted:      #6b8c96;
+            --radius:     14px;
+            --shadow:     0 4px 24px rgba(0,109,131,.12);
+            --shadow-lg:  0 12px 40px rgba(0,109,131,.18);
+            --font:       'Poppins', sans-serif;
+            --transition: .25s ease;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .topbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-l) 100%);
+            padding: 0 40px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0,0,0,.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar-brand img {
+            height: 44px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+
+        .topbar-brand-text h1 {
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            line-height: 1;
+        }
+
+        .topbar-brand-text span {
+            color: rgba(255,255,255,.7);
+            font-size: .78rem;
+            font-weight: 500;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-topbar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: .88rem;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-topbar.ghost {
+            background: rgba(255,255,255,.18);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,.35);
+        }
+
+        .btn-topbar.ghost:hover {
+            background: rgba(255,255,255,.3);
+        }
+
+        /* ===== LAYOUT ===== */
+        .page {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 32px 40px 60px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* ===== SIDEBAR (form) ===== */
+        .sidebar {
+            position: sticky;
+            top: 84px;
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px 16px;
+            border-bottom: 2px solid var(--bg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .card-header .icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-l) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .card-body {
+            padding: 22px 24px;
+        }
+
+        /* ===== STATS ROW ===== */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+            grid-column: 1 / -1;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+            cursor: default;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.total  { background: linear-gradient(135deg,#006d83,#008fa3); }
+        .stat-icon.today  { background: linear-gradient(135deg,#D4A853,#e8c070); }
+        .stat-icon.week   { background: linear-gradient(135deg,#2B9E4E,#3dbf61); }
+
+        .stat-info .num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .stat-info .label {
+            font-size: .82rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        /* ===== FORM ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+            letter-spacing: .02em;
+        }
+
+        .form-group .required::after {
+            content: ' *';
+            color: var(--danger);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-size: .9rem;
+            font-family: var(--font);
+            color: var(--text);
+            background: #f7fbfc;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0,109,131,.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(232,83,74,.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 76px;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23006d83' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .field-error {
+            font-size: .78rem;
+            color: var(--danger);
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ===== TYPE OPTION PILLS ===== */
+        .type-pills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .type-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: .84rem;
+            font-weight: 600;
+            transition: var(--transition);
+            background: #f7fbfc;
+            user-select: none;
+        }
+
+        .type-pill:hover { border-color: var(--primary); background: white; }
+
+        .type-pill.selected-cultural  { background:#FFF0EF; border-color:#E8534A; color:#C4392F; }
+        .type-pill.selected-volunteer { background:#EAF7EE; border-color:#2B9E4E; color:#1f7a3a; }
+        .type-pill.selected-gallery   { background:#F3EEFF; border-color:#8B5CF6; color:#6d3fd4; }
+        .type-pill.selected-workshop  { background:#FFF8EC; border-color:#F59E0B; color:#b87100; }
+
+        .type-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ===== FORM ACTIONS ===== */
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 9px;
+            font-size: .9rem;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+        }
+
+        .btn:active { transform: scale(.97); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-l) 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(0,109,131,.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(0,109,131,.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            background: var(--bg);
+            color: var(--muted);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-cancel:hover {
+            background: #e0eef1;
+            color: var(--text);
+        }
+
+        /* editing mode accent */
+        .form-editing .card-header { background: linear-gradient(90deg,#fff8ec,white); }
+        .form-editing .card-header h2 { color: #b87100; }
+        .form-editing .card-header .icon { background: linear-gradient(135deg,#D4A853,#e8c070); }
+        .form-editing .btn-primary { background: linear-gradient(135deg,#D4A853 0%,#e8c070 100%); color:#5a3e00; box-shadow:0 4px 14px rgba(212,168,83,.35); }
+
+        /* ===== MAIN PANEL ===== */
+        .main-panel { min-width: 0; }
+
+        /* ===== SEARCH & FILTERS ===== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+        .search-wrap .icon-search {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 13px 10px 38px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-size: .9rem;
+            font-family: var(--font);
+            background: white;
+            color: var(--text);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,109,131,.1);
+        }
+
+        .filter-select {
+            padding: 10px 36px 10px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-size: .88rem;
+            font-family: var(--font);
+            color: var(--text);
+            background: white;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23006d83' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            appearance: none;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,109,131,.1);
+        }
+
+        .results-count {
+            font-size: .84rem;
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .91rem;
+            background: white;
+            min-width: 620px;
+        }
+
+        thead {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-l) 100%);
+        }
+
+        thead th {
+            padding: 14px 18px;
+            text-align: left;
+            color: white;
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            transition: background .2s;
+        }
+
+        thead th:hover { background: rgba(255,255,255,.1); }
+
+        thead th .sort-icon { opacity: .5; margin-left: 5px; font-size: .7rem; }
+        thead th.sort-asc .sort-icon,
+        thead th.sort-desc .sort-icon { opacity: 1; }
+
+        tbody tr {
+            border-bottom: 1px solid #edf3f5;
+            transition: background var(--transition);
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #f0f8fa; }
+
+        tbody td {
+            padding: 14px 18px;
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        .td-title strong {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .td-title small {
+            font-size: .79rem;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        .td-date {
+            white-space: nowrap;
+        }
+
+        .td-date .date-main { font-weight: 600; font-size: .88rem; }
+        .td-date .date-time { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .badge-cultural  { background:#FFF0EF; color:#C4392F; }
+        .badge-volunteer { background:#EAF7EE; color:#1f7a3a; }
+        .badge-gallery   { background:#F3EEFF; color:#6d3fd4; }
+        .badge-workshop  { background:#FFF8EC; color:#b87100; }
+
+        .badge-cultural  .badge-dot { background:#E8534A; }
+        .badge-volunteer .badge-dot { background:#2B9E4E; }
+        .badge-gallery   .badge-dot { background:#8B5CF6; }
+        .badge-workshop  .badge-dot { background:#F59E0B; }
+
+        /* Status pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .73rem;
+            font-weight: 600;
+        }
+
+        .status-pill.upcoming { background:#e8f5f7; color:#006d83; }
+        .status-pill.past     { background:#f5f5f5; color:#999; }
+        .status-pill.today    { background:#fff8ec; color:#b87100; }
+
+        /* Actions */
+        .td-actions {
+            display: flex;
+            gap: 7px;
+            justify-content: flex-end;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .95rem;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .btn-icon:active { transform: scale(.9); }
+
+        .btn-edit   { background:#e8f5f7; color:var(--primary); }
+        .btn-edit:hover { background:var(--primary); color:white; }
+
+        .btn-delete { background:#fff0ef; color:var(--danger); }
+        .btn-delete:hover { background:var(--danger); color:white; }
+
+        .btn-dup    { background:#f3eeff; color:var(--purple); }
+        .btn-dup:hover { background:var(--purple); color:white; }
+
+        /* Empty state */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+        .empty-state p { font-size: .95rem; font-weight: 500; }
+
+        /* ===== TOAST ===== */
+        #toastContainer {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 8px 30px rgba(0,0,0,.18);
+            font-size: .9rem;
+            font-weight: 600;
+            min-width: 280px;
+            max-width: 380px;
+            pointer-events: all;
+            animation: slideUp .3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .toast.success { border-color: var(--success); color: var(--success); }
+        .toast.error   { border-color: var(--danger);  color: var(--danger); }
+        .toast.info    { border-color: var(--primary); color: var(--primary); }
+
+        .toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+        .toast-msg  { flex: 1; color: var(--text); }
+
+        @keyframes slideUp {
+            from { opacity:0; transform:translateY(16px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* ===== MODAL (delete confirm) ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            backdrop-filter: blur(3px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 18px;
+            padding: 36px 32px 28px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            transform: scale(.92);
+            transition: transform .25s ease;
+            text-align: center;
+        }
+
+        .modal-overlay.open .modal { transform: scale(1); }
+
+        .modal-danger-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #fff0ef;
+            border: 3px solid #ffd5d3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 18px;
+        }
+
+        .modal h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            font-size: .9rem;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 26px;
+        }
+
+        .modal p strong { color: var(--text); }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            padding: 11px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg);
+            font-size: .9rem;
+            font-weight: 600;
+            font-family: var(--font);
+            color: var(--muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-modal-cancel:hover { background: #e0eef1; color: var(--text); }
+
+        .btn-modal-delete {
+            flex: 1;
+            padding: 11px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--danger), #d44040);
+            color: white;
+            font-size: .9rem;
+            font-weight: 700;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 14px rgba(232,83,74,.3);
+        }
+
+        .btn-modal-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(232,83,74,.4);
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width:7px; height:7px; }
+        ::-webkit-scrollbar-track { background:#f0f6f8; }
+        ::-webkit-scrollbar-thumb { background:var(--primary); border-radius:4px; }
+
+        /* ===== EDIT MODE BANNER ===== */
+        #editBanner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: linear-gradient(90deg,#fff8ec,#fffef7);
+            border: 1.5px solid #f0d48a;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: .85rem;
+            font-weight: 600;
+            color: #7a5200;
+        }
+
+        #editBanner.show { display: flex; }
+    </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-brand">
+        <img src="/loogo.png" alt="Logo">
+        <div class="topbar-brand-text">
+            <h1>Panel de Administración</h1>
+            <span>Universidad Los Libertadores</span>
+        </div>
+    </div>
+    <div class="topbar-actions">
+        <a href="/" class="btn-topbar ghost">📺 Ver Dashboard</a>
+    </div>
+</header>
+
+<!-- PAGE GRID -->
+<div class="page">
+
+    <!-- STATS ROW (full width) -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-icon total">📅</div>
+            <div class="stat-info">
+                <div class="num" id="totalEvents">—</div>
+                <div class="label">Total Eventos</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon today">⭐</div>
+            <div class="stat-info">
+                <div class="num" id="todayEvents">—</div>
+                <div class="label">Hoy</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon week">📆</div>
+            <div class="stat-info">
+                <div class="num" id="thisWeekEvents">—</div>
+                <div class="label">Esta semana</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR: FORM -->
+    <aside class="sidebar">
+        <div class="card" id="formCard">
+            <div class="card-header">
+                <div class="icon">✏️</div>
+                <h2 id="formTitle">Nuevo Evento</h2>
+            </div>
+            <div class="card-body">
+                <div id="editBanner">
+                    ✏️ <span id="editBannerText">Editando evento</span>
+                </div>
+
+                <form id="eventForm" novalidate>
+                    <div class="form-group">
+                        <label class="required" for="titulo">Título</label>
+                        <input type="text" id="titulo" class="form-control" placeholder="Ej: Taller de programación">
+                        <div class="field-error" id="err-titulo">El título es requerido</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required" for="lugar">Lugar</label>
+                        <input type="text" id="lugar" class="form-control" placeholder="Ej: Auditorio Principal">
+                        <div class="field-error" id="err-lugar">El lugar es requerido</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required">Tipo de Evento</label>
+                        <div class="type-pills" id="typePills">
+                            <div class="type-pill" data-type="cultural">
+                                <span class="type-dot" style="background:#E8534A"></span> 🎭 Cultural
+                            </div>
+                            <div class="type-pill" data-type="volunteer">
+                                <span class="type-dot" style="background:#2B9E4E"></span> 🤝 Voluntariado
+                            </div>
+                            <div class="type-pill" data-type="gallery">
+                                <span class="type-dot" style="background:#8B5CF6"></span> 🖼️ Galería
+                            </div>
+                            <div class="type-pill" data-type="workshop">
+                                <span class="type-dot" style="background:#F59E0B"></span> 🔧 Taller
+                            </div>
+                        </div>
+                        <input type="hidden" id="tipo">
+                        <div class="field-error" id="err-tipo">Selecciona un tipo</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required" for="horaInicio">Fecha de Inicio</label>
+                        <input type="datetime-local" id="horaInicio" class="form-control">
+                        <div class="field-error" id="err-horaInicio">Requerido</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="required" for="horaFin">Fecha de Fin</label>
+                        <input type="datetime-local" id="horaFin" class="form-control">
+                        <div class="field-error" id="err-horaFin">Requerido</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción <span style="color:var(--muted);font-weight:400">(opcional)</span></label>
+                        <textarea id="descripcion" class="form-control" placeholder="Descripción breve del evento..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <span id="submitIcon">💾</span>
+                            <span id="submitLabel">Guardar Evento</span>
+                        </button>
+                        <button type="button" class="btn btn-cancel" id="cancelBtn" style="display:none">
+                            ✕ Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN: TABLE -->
+    <main class="main-panel">
+        <div class="card">
+            <div class="card-header">
+                <div class="icon">📋</div>
+                <h2>Eventos Registrados</h2>
+            </div>
+            <div class="card-body" style="padding-bottom:0">
+                <div class="toolbar">
+                    <div class="search-wrap">
+                        <span class="icon-search">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Buscar por título, lugar o descripción…">
+                    </div>
+                    <select class="filter-select" id="filterType">
+                        <option value="">Todos los tipos</option>
+                        <option value="cultural">🎭 Cultural</option>
+                        <option value="volunteer">🤝 Voluntariado</option>
+                        <option value="gallery">🖼️ Galería</option>
+                        <option value="workshop">🔧 Taller</option>
+                    </select>
+                    <select class="filter-select" id="filterStatus">
+                        <option value="">Todos</option>
+                        <option value="upcoming">Próximos</option>
+                        <option value="past">Pasados</option>
+                        <option value="today">Hoy</option>
+                    </select>
+                    <span class="results-count" id="resultsCount"></span>
+                </div>
+            </div>
+
+            <div class="table-wrap" style="border-radius:0 0 var(--radius) var(--radius)">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-col="titulo">Actividad <span class="sort-icon">⇅</span></th>
+                            <th data-col="lugar">Lugar <span class="sort-icon">⇅</span></th>
+                            <th data-col="horaInicio">Fecha / Hora <span class="sort-icon">⇅</span></th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th style="text-align:right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsList">
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <div class="empty-icon">⏳</div>
+                                <p>Cargando eventos…</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <div class="modal-danger-icon">🗑️</div>
+        <h3>¿Eliminar este evento?</h3>
+        <p>Vas a eliminar <strong id="deleteEventName">este evento</strong>. Esta acción no se puede deshacer.</p>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" id="cancelDelete">Cancelar</button>
+            <button class="btn-modal-delete" id="confirmDelete">Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

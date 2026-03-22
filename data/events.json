@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "titulo": "Actividad cultural de apertura",
+    "lugar": "Auditorio Principal",
+    "horaInicio": "2026-03-17T09:00:00",
+    "horaFin": "2026-03-17T10:30:00",
+    "descripcion": "Ceremonia inaugural con presentaciones artísticas",
+    "tipo": "cultural"
+  },
+  {
+    "id": 2,
+    "titulo": "Feria de voluntariado",
+    "lugar": "Salón de Exposiciones",
+    "horaInicio": "2026-03-17T11:00:00",
+    "horaFin": "2026-03-17T13:00:00",
+    "descripcion": "Oportunidades de voluntariado y participación comunitaria",
+    "tipo": "volunteer"
+  },
+  {
+    "id": 3,
+    "titulo": "Galería viva: proyecciones y sonidos",
+    "lugar": "Sala Multimedia",
+    "horaInicio": "2026-03-17T14:00:00",
+    "horaFin": "2026-03-17T16:00:00",
+    "descripcion": "Experiencia inmersiva con proyecciones audiovisuales",
+    "tipo": "gallery"
+  },
+  {
+    "id": 4,
+    "titulo": "Taller de creatividad digital",
+    "lugar": "Sala de Conferencias A",
+    "horaInicio": "2026-03-18T10:00:00",
+    "horaFin": "2026-03-18T12:00:00",
+    "descripcion": "Aprende herramientas digitales para crear contenido",
+    "tipo": "workshop"
+  },
+  {
+    "id": 5,
+    "titulo": "Conferencia: Futuro sostenible",
+    "lugar": "Auditorio Principal",
+    "horaInicio": "2026-03-20T10:00:00",
+    "horaFin": "2026-03-20T11:30:00",
+    "descripcion": "Panel de expertos en sustentabilidad",
+    "tipo": "cultural"
+  }
+]
